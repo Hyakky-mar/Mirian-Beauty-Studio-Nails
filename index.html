@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mirian Beauty Studio | Nails</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- 1. PANTALLA DE BIENVENIDA (SPLASH) -->
+  <section id="pantalla-bienvenida" class="splash">
+    <div class="splash-card">
+      <p class="marca-sub">Boutique · Maquillaje · Uñas</p>
+      <h1 class="marca-titulo">Mirian Beauty Studio | Nails</h1>
+      <h2 class="bienvenida-texto">¡Te damos la bienvenida!</h2>
+      <p class="bienvenida-desc">
+        Descubre tu estilo en ropa, maquillaje, uñas y paquetes exclusivos
+      </p>
+
+      <div class="collage-grid">
+        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&q=80" alt="Moda y Ropa">
+        <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?w=400&q=80" alt="Diseño de Uñas">
+        <img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&q=80" alt="Maquillaje Formal">
+        <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&q=80" alt="Peinados y Estilo">
+      </div>
+
+      <div class="loader-box">
+        <div class="spinner"></div>
+        <p>Cargando tu experiencia...</p>
+      </div>
+
+      <button id="btn-ingresar" class="btn-rosa-principal">Ingresar</button>
+    </div>
+  </section>
+
+  <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
+  <div id="app-principal" class="app-container oculto">
+
+    <!-- CABECERA SUPERIOR -->
+    <header class="header">
+      <div class="header-top">
+        <button id="btn-inicio-header" class="btn-icono" title="Ir al inicio">☰</button>
+        <div class="header-logo" onclick="irAInicio()">
+          <span class="logo-main">Mirian Beauty Studio | Nails</span>
+          <span class="logo-sub">Boutique &amp; Salón</span>
+        </div>
+        <div class="header-spacer"></div>
+      </div>
+
+      <div class="buscador-box">
+        <input type="search" id="input-buscador" placeholder="Buscar ropa, uñas, maquillaje, paquetes...">
+      </div>
+    </header>
+
+    <!-- 2. VISTA INICIO (4 SECCIONES + PAQUETES ESPECIALES) -->
+    <main id="vista-inicio" class="vista">
+      <section class="bloque-categorias">
+        <h2 class="titulo-seccion">✦ Nuestras Categorías ✦</h2>
+
+        <div class="grid-4-categorias">
+          <article class="card-categoria" onclick="abrirCatalogo('maquillaje-formal')">
+            <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=500&q=80" alt="Maquillaje Formal">
+            <div class="card-categoria-label">MAQUILLAJE FORMAL</div>
+          </article>
+
+          <article class="card-categoria" onclick="abrirCatalogo('maquillaje-danzas')">
+            <img src="https://images.unsplash.com/photo-1526045478516-99145907023c?w=500&q=80" alt="Maquillaje para Danzas">
+            <div class="card-categoria-label">MAQUILLAJE PARA DANZAS</div>
+          </article>
+
+          <article class="card-categoria" onclick="abrirCatalogo('unas')">
+            <img src="https://images.unsplash.com/photo-1632345031435-8727f6897d53?w=500&q=80" alt="Diseño de Uñas">
+            <div class="card-categoria-label">DISEÑO DE UÑAS</div>
+          </article>
+
+          <article class="card-categoria" onclick="abrirCatalogo('ropa')">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500&q=80" alt="Moda y Ropa">
+            <div class="card-categoria-label">MODA &amp; ROPA</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECCIÓN PAQUETES ESPECIALES -->
+      <section class="bloque-paquetes">
+        <div class="bloque-paquetes-header">
+          <h2 class="titulo-seccion">✦ PAQUETES ESPECIALES ✦</h2>
+          <button class="btn-ver-todos" onclick="abrirVistaPaquetes()">Ver todos</button>
+        </div>
+
+        <p class="aviso-cobertura">
+          📍 Peinados y uñas disponibles solo en Arequipa
+        </p>
+
+        <div id="lista-paquetes-inicio" class="lista-paquetes"></div>
+      </section>
+    </main>
+
+    <!-- 3. VISTA CATÁLOGO POR SECCIÓN -->
+    <section id="vista-catalogo" class="vista oculto">
+      <div class="barra-volver">
+        <button class="btn-volver" onclick="irAInicio()">← Catálogo: <span id="titulo-catalogo"></span></button>
+      </div>
+
+      <p id="banner-arequipa-catalogo" class="aviso-cobertura oculto">
+        📍 Servicio disponible solo en Arequipa
+      </p>
+
+      <div id="filtros-subcategoria" class="filtros-scroll"></div>
+
+      <div id="grid-productos" class="grid-catalogo"></div>
+    </section>
+
+    <!-- 4. VISTA COMPLETA DE PAQUETES EXCLUSIVOS -->
+    <section id="vista-paquetes" class="vista oculto">
+      <div class="barra-volver">
+        <button class="btn-volver" onclick="irAInicio()">← Paquetes Especiales</button>
+      </div>
+
+      <p class="aviso-cobertura">
+        📍 Peinados y uñas disponibles solo en Arequipa
+      </p>
+
+      <h3 class="subtitulo-paquetes">PAQUETES EXCLUSIVOS</h3>
+      <div id="lista-paquetes-completa" class="lista-paquetes"></div>
+    </section>
+
+    <!-- VISTA RESULTADOS DE BÚSQUEDA -->
+    <section id="vista-busqueda" class="vista oculto">
+      <div class="barra-volver">
+        <button class="btn-volver" onclick="irAInicio()">← Volver al inicio</button>
+      </div>
+      <h3 class="subtitulo-paquetes">Resultados de búsqueda</h3>
+      <div id="grid-busqueda" class="grid-catalogo"></div>
+    </section>
+
+  </div>
+
+  <!-- BOTÓN FLOTANTE INFERIOR IZQUIERDO DE CONTACTO -->
+  <button id="btn-contacto-flotante" class="btn-flotante-contacto oculto" onclick="abrirModalContacto()">
+    💬 Contacto
+  </button>
+
+  <!-- VENTANA FLOTANTE DE CONTACTO (WHATSAPP, TIKTOK Y CORREO) -->
+  <dialog id="modal-contacto" class="modal-caja">
+    <div class="modal-header">
+      <h3>¡Contáctanos!</h3>
+      <button class="btn-cerrar-modal" onclick="cerrarModal('modal-contacto')">✕</button>
+    </div>
+    <p class="modal-desc">Elige tu medio favorito para escribirnos o ver nuestro trabajo:</p>
+
+    <div class="lista-redes">
+      <a id="link-whatsapp-general" href="#" target="_blank" class="item-red">
+        <span class="icono-red ws">💬</span>
+        <div>
+          <strong>WhatsApp</strong>
+          <small>Chatea con nosotros / Consultas</small>
+        </div>
+      </a>
+
+      <a id="link-tiktok" href="#" target="_blank" class="item-red">
+        <span class="icono-red tk">♪</span>
+        <div>
+          <strong>TikTok</strong>
+          <small id="texto-tiktok">@mirianbeauty.studio</small>
+        </div>
+      </a>
+
+      <button type="button" id="btn-gmail-general" class="item-red btn-red-accion">
+        <span class="icono-red gm">✉</span>
+        <div>
+          <strong>Correo Electrónico</strong>
+          <small id="texto-correo">contacto@glamandstyle.com</small>
+        </div>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- VENTANA DE DETALLE DE ÍTEM O CONSULTA DE PAQUETE -->
+  <dialog id="modal-consulta" class="modal-caja">
+    <div class="modal-header">
+      <h3 id="modal-consulta-titulo">Consultar servicio</h3>
+      <button class="btn-cerrar-modal" onclick="cerrarModal('modal-consulta')">✕</button>
+    </div>
+
+    <div id="modal-consulta-cuerpo" class="modal-detalle-body"></div>
+
+    <div class="modal-acciones">
+      <button id="btn-confirmar-whatsapp" class="btn-accion-ws">
+        Consultar por WhatsApp
+      </button>
+      <button id="btn-confirmar-gmail" class="btn-accion-gm">
+        Consultar por Gmail
+      </button>
+      <button class="btn-cancelar" onclick="cerrarModal('modal-consulta')">
+        Cancelar
+      </button>
+    </div>
+  </dialog>
+
+  <script src="js/datos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
