@@ -1,9 +1,14 @@
+const NOMBRE_TIENDA = "Mirian Beauty Studio | Nails";
+
 const NOMBRES_CATEGORIAS = {
   "maquillaje-formal": "Maquillaje Formal",
   "maquillaje-danzas": "Maquillaje para Danzas",
   "unas": "Uñas",
   "ropa": "Moda & Ropa"
 };
+
+let categoriaActual = null;
+let subcategoriaActual = "Todo";
 
 let consultaActual = {
   titulo: "",
@@ -12,9 +17,6 @@ let consultaActual = {
   esPaquete: false
 };
 
-// =========================================
-// 1. TRANSICIÓN AUTOMÁTICA DE BIENVENIDA
-// =========================================
 function entrarATienda() {
   const splash = document.getElementById("pantalla-bienvenida");
   const app = document.getElementById("app-principal");
@@ -29,34 +31,39 @@ function entrarATienda() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  // Pasa automáticamente a la tienda tras 2.5 segundos
   const temporizadorSplash = setTimeout(entrarATienda, 2500);
 
-  // También permite entrar al instante pulsando "Ingresar"
   document.getElementById("btn-ingresar").addEventListener("click", () => {
     clearTimeout(temporizadorSplash);
     entrarATienda();
   });
 
-  // Inicializar datos de contacto y paquetes en Inicio
+  document.getElementById("btn-inicio-header").addEventListener("click", irAInicio);
+
   configurarEnlacesContacto();
   renderizarPaquetes("lista-paquetes-inicio", PAQUETES_ESPECIALES.slice(0, 2));
   renderizarPaquetes("lista-paquetes-completa", PAQUETES_ESPECIALES);
 
-  // Buscador en tiempo real
   document.getElementById("input-buscador").addEventListener("input", (e) => {
     filtrarBusquedaGeneral(e.target.value.trim());
   });
+
+  document.querySelectorAll("dialog").forEach((modal) => {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.close();
+    });
+  });
+
+  cargarDatosDesdeSheets();
 });
 
-// =========================================
-// 2. NAVEGACIÓN ENTRE VISTAS
-// =========================================
 function ocultarTodasLasVistas() {
   document.querySelectorAll(".vista").forEach((v) => v.classList.add("oculto"));
 }
 
 function irAInicio() {
+  categoriaActual = null;
+  subcategoriaActual = "Todo";
   ocultarTodasLasVistas();
   document.getElementById("vista-inicio").classList.remove("oculto");
   document.getElementById("input-buscador").value = "";
@@ -64,20 +71,19 @@ function irAInicio() {
 }
 
 function abrirVistaPaquetes() {
+  categoriaActual = null;
   ocultarTodasLasVistas();
   document.getElementById("vista-paquetes").classList.remove("oculto");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// =========================================
-// 3. CATÁLOGO POR SECCIÓN Y FILTROS
-// =========================================
 function abrirCatalogo(categoriaKey) {
+  categoriaActual = categoriaKey;
+  subcategoriaActual = "Todo";
   ocultarTodasLasVistas();
   document.getElementById("vista-catalogo").classList.remove("oculto");
   document.getElementById("titulo-catalogo").textContent = NOMBRES_CATEGORIAS[categoriaKey];
 
-  // Mostrar aviso exclusivo de Arequipa en Uñas
   const bannerArequipa = document.getElementById("banner-arequipa-catalogo");
   if (categoriaKey === "unas") {
     bannerArequipa.classList.remove("oculto");
@@ -93,20 +99,22 @@ function abrirCatalogo(categoriaKey) {
 
 function renderizarFiltrosSubcategoria(categoriaKey, items) {
   const contenedorFiltros = document.getElementById("filtros-subcategoria");
-  const subcategorias = ["Todo", ...new Set(items.map((i) => i.subcategoria))];
+  contenedorFiltros.innerHTML = "";
 
-  contenedorFiltros.innerHTML = subcategorias
-    .map(
-      (sub, idx) => `
-      <button class="chip-filtro ${idx === 0 ? "activo" : ""}"
-              onclick="aplicarSubfiltro('${categoriaKey}', '${sub}', this)">
-        ${sub}
-      </button>`
-    )
-    .join("");
+  const subcategorias = ["Todo", ...new Set(items.map((i) => i.subcategoria).filter(Boolean))];
+
+  subcategorias.forEach((sub, idx) => {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = `chip-filtro${idx === 0 ? " activo" : ""}`;
+    boton.textContent = sub;
+    boton.addEventListener("click", () => aplicarSubfiltro(categoriaKey, sub, boton));
+    contenedorFiltros.appendChild(boton);
+  });
 }
 
 function aplicarSubfiltro(categoriaKey, subcategoria, botonPulsado) {
+  subcategoriaActual = subcategoria;
   document.querySelectorAll(".chip-filtro").forEach((b) => b.classList.remove("activo"));
   botonPulsado.classList.add("activo");
 
@@ -144,7 +152,7 @@ function renderizarTarjetasProductos(contenedorId, lista) {
             <p>${item.descripcion}</p>
             ${stockHtml}
             <div class="card-producto-footer">
-              <button class="btn-mini-rosa" onclick="abrirDetalleItem('${item.id}')">
+              <button type="button" class="btn-mini-rosa" onclick="abrirDetalleItem('${item.id}')">
                 Ver detalles
               </button>
               <span class="precio-tag">S/ ${item.precio}</span>
@@ -156,28 +164,29 @@ function renderizarTarjetasProductos(contenedorId, lista) {
     .join("");
 }
 
-// =========================================
-// 4. RENDERIZADO DE PAQUETES Y CONSULTA
-// =========================================
 function renderizarPaquetes(contenedorId, listaPaquetes) {
   const contenedor = document.getElementById(contenedorId);
   contenedor.innerHTML = listaPaquetes
-    .map(
-      (pkg) => `
-      <article class="card-paquete" onclick="abrirConsultaPaquete('${pkg.id}')">
-        <img src="${pkg.imagen}" alt="${pkg.nombre}">
-        <div class="card-paquete-info">
-          <h4>${pkg.nombre}</h4>
-          <p>${pkg.detalle}</p>
-          <span class="badge-arequipa">Solo en Arequipa</span>
-        </div>
-        <div class="card-paquete-precio">
-          <span class="precio-tag">S/ ${pkg.precio}</span>
-          <button class="btn-mini-rosa">Consultar</button>
-        </div>
-      </article>
-    `
-    )
+    .map((pkg) => {
+      const badge = pkg.soloArequipa
+        ? `<span class="badge-arequipa">Solo en Arequipa</span>`
+        : "";
+
+      return `
+        <article class="card-paquete" onclick="abrirConsultaPaquete('${pkg.id}')">
+          <img src="${pkg.imagen}" alt="${pkg.nombre}">
+          <div class="card-paquete-info">
+            <h4>${pkg.nombre}</h4>
+            <p>${pkg.detalle}</p>
+            ${badge}
+          </div>
+          <div class="card-paquete-precio">
+            <span class="precio-tag">S/ ${pkg.precio}</span>
+            <button type="button" class="btn-mini-rosa">Consultar</button>
+          </div>
+        </article>
+      `;
+    })
     .join("");
 }
 
@@ -193,7 +202,8 @@ function abrirDetalleItem(itemId) {
   };
 
   const notaArequipa = item.soloArequipa
-    ? `<p class="aviso-cobertura" style="margin-top:8px;">📍 Servicio disponible solo en Arequipa</p>`
+    ? `<p class="aviso-cobertura" style="margin-top:8px;">📍 Servicio disponible solo en Arequipa</p>
+       <button type="button" class="btn-mapa-inline" onclick="abrirMapa()">📍 Ver ubicación: Solymar Plaza</button>`
     : "";
 
   document.getElementById("modal-consulta-titulo").textContent = item.nombre;
@@ -218,40 +228,45 @@ function abrirConsultaPaquete(paqueteId) {
     esPaquete: true
   };
 
+  const notaArequipa = pkg.soloArequipa
+    ? `<p class="aviso-cobertura" style="margin-top:8px;">📍 Peinados y uñas disponibles solo en Arequipa</p>`
+    : "";
+
   document.getElementById("modal-consulta-titulo").textContent = "¿Quiere hacer una consulta?";
   document.getElementById("modal-consulta-cuerpo").innerHTML = `
     <p><strong>${pkg.nombre}</strong> (S/ ${pkg.precio})</p>
     <p>${pkg.detalle}</p>
-    <p class="aviso-cobertura" style="margin-top:8px;">📍 Peinados y uñas disponibles solo en Arequipa</p>
-    <p style="margin-top:8px;">Selecciona cómo deseas enviar tu consulta con el mensaje ya preparado:</p>
+    ${notaArequipa}
+    <button type="button" class="btn-mapa-inline" onclick="abrirMapa()">
+      📍 Ver ubicación del local (Solymar Plaza)
+    </button>
+    <p style="margin-top:10px;">Selecciona cómo deseas enviar tu consulta con el mensaje ya preparado:</p>
   `;
 
   document.getElementById("modal-consulta").showModal();
 }
 
-// =========================================
-// 5. ENVÍO PRELLENADO A WHATSAPP Y GMAIL
-// =========================================
 function configurarEnlacesContacto() {
   const mensajeHola = encodeURIComponent(
-    "Hola GLAM & STYLE, quisiera hacer una consulta sobre sus servicios y productos."
+    `Hola ${NOMBRE_TIENDA}, quisiera hacer una consulta sobre sus servicios y productos.`
   );
+
   document.getElementById("link-whatsapp-general").href =
     `https://wa.me/${CONFIG_TIENDA.telefonoWhatsApp}?text=${mensajeHola}`;
-
   document.getElementById("link-tiktok").href = CONFIG_TIENDA.urlTikTok;
   document.getElementById("texto-tiktok").textContent = CONFIG_TIENDA.usuarioTikTok;
   document.getElementById("texto-correo").textContent = CONFIG_TIENDA.correoGmail;
+  document.getElementById("link-google-maps").href = CONFIG_TIENDA.urlMapa;
 
   document.getElementById("btn-gmail-general").addEventListener("click", () => {
     abrirGmailConMensaje(
-      "Consulta general - GLAM & STYLE",
+      `Consulta general - ${NOMBRE_TIENDA}`,
       "Hola, quisiera más información sobre sus productos y servicios."
     );
   });
 
   document.getElementById("btn-confirmar-whatsapp").addEventListener("click", () => {
-    const texto = `Hola GLAM & STYLE, quisiera consultar disponibilidad por:\n*${consultaActual.titulo}* (S/ ${consultaActual.precio})\nDetalle: ${consultaActual.detalle}\n\n- Fecha tentativa:\n- Distrito (Arequipa):`;
+    const texto = `Hola ${NOMBRE_TIENDA}, quisiera consultar disponibilidad por:\n*${consultaActual.titulo}* (S/ ${consultaActual.precio})\nDetalle: ${consultaActual.detalle}\n\n- Fecha tentativa:\n- Distrito (Arequipa):`;
     const urlWs = `https://wa.me/${CONFIG_TIENDA.telefonoWhatsApp}?text=${encodeURIComponent(texto)}`;
     window.open(urlWs, "_blank");
     cerrarModal("modal-consulta");
@@ -259,7 +274,7 @@ function configurarEnlacesContacto() {
 
   document.getElementById("btn-confirmar-gmail").addEventListener("click", () => {
     const asunto = `Consulta sobre ${consultaActual.titulo}`;
-    const cuerpo = `Hola GLAM & STYLE,\n\nQuisiera consultar disponibilidad y detalles sobre:\n- Servicio/Producto: ${consultaActual.titulo} (S/ ${consultaActual.precio})\n- Incluye: ${consultaActual.detalle}\n\nFecha tentativa:\nLugar / Distrito (Arequipa):`;
+    const cuerpo = `Hola ${NOMBRE_TIENDA},\n\nQuisiera consultar disponibilidad y detalles sobre:\n- Servicio/Producto: ${consultaActual.titulo} (S/ ${consultaActual.precio})\n- Incluye: ${consultaActual.detalle}\n\nFecha tentativa:\nLugar / Distrito (Arequipa):`;
     abrirGmailConMensaje(asunto, cuerpo);
     cerrarModal("modal-consulta");
   });
@@ -284,29 +299,199 @@ function abrirModalContacto() {
   document.getElementById("modal-contacto").showModal();
 }
 
+function abrirMapa() {
+  document.getElementById("modal-mapa").showModal();
+}
+
 function cerrarModal(idModal) {
   document.getElementById(idModal).close();
 }
 
-// =========================================
-// 6. BUSCADOR RÁPIDO
-// =========================================
 function filtrarBusquedaGeneral(texto) {
   if (!texto) {
     irAInicio();
     return;
   }
 
+  categoriaActual = null;
   ocultarTodasLasVistas();
   document.getElementById("vista-busqueda").classList.remove("oculto");
 
   const termino = texto.toLowerCase();
   const coincidencias = CATALOGO_ITEMS.filter(
     (item) =>
-      item.nombre.toLowerCase().includes(termino) ||
-      item.descripcion.toLowerCase().includes(termino) ||
-      item.subcategoria.toLowerCase().includes(termino)
+      (item.nombre || "").toLowerCase().includes(termino) ||
+      (item.descripcion || "").toLowerCase().includes(termino) ||
+      (item.subcategoria || "").toLowerCase().includes(termino)
   );
 
   renderizarTarjetasProductos("grid-busqueda", coincidencias);
+}
+
+function parsearCSV(texto) {
+  texto = texto.replace(/^\uFEFF/, "");
+  const filas = [];
+  let filaActual = [];
+  let celda = "";
+  let enComillas = false;
+
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    const sig = texto[i + 1];
+
+    if (c === '"') {
+      if (enComillas && sig === '"') {
+        celda += '"';
+        i++;
+      } else {
+        enComillas = !enComillas;
+      }
+    } else if (c === "," && !enComillas) {
+      filaActual.push(celda.trim());
+      celda = "";
+    } else if ((c === "\n" || c === "\r") && !enComillas) {
+      if (c === "\r" && sig === "\n") i++;
+      filaActual.push(celda.trim());
+      if (filaActual.some((v) => v !== "")) filas.push(filaActual);
+      filaActual = [];
+      celda = "";
+    } else {
+      celda += c;
+    }
+  }
+
+  if (celda !== "" || filaActual.length > 0) {
+    filaActual.push(celda.trim());
+    if (filaActual.some((v) => v !== "")) filas.push(filaActual);
+  }
+
+  if (filas.length < 2) return [];
+  const encabezados = filas[0].map((h) => h.trim());
+
+  return filas.slice(1).map((valores) => {
+    const obj = {};
+    encabezados.forEach((clave, idx) => {
+      obj[clave] = valores[idx] ?? "";
+    });
+    return obj;
+  });
+}
+
+function aNumeroPrecio(valor) {
+  const limpio = String(valor || "").replace(/[^\d.,]/g, "").replace(",", ".");
+  const numero = parseFloat(limpio);
+  return Number.isNaN(numero) ? 0 : numero;
+}
+
+function esVerdadero(valor) {
+  return ["true", "si", "sí", "1", "verdadero"].includes(
+    String(valor || "").trim().toLowerCase()
+  );
+}
+
+function agregarMarcaTiempo(url) {
+  const separador = url.includes("?") ? "&" : "?";
+  return `${url}${separador}t=${Date.now()}`;
+}
+
+async function cargarDatosDesdeSheets() {
+  const tieneCatalogo = typeof URL_SHEETS.catalogo === "string" && URL_SHEETS.catalogo.startsWith("https://");
+  const tienePaquetes = typeof URL_SHEETS.paquetes === "string" && URL_SHEETS.paquetes.startsWith("https://");
+
+  if (!tieneCatalogo && !tienePaquetes) return;
+
+  try {
+    const peticiones = [];
+
+    if (tieneCatalogo) {
+      peticiones.push(
+        fetch(agregarMarcaTiempo(URL_SHEETS.catalogo), { cache: "no-store" }).then(async (res) => {
+          if (!res.ok) {
+            console.warn("Error HTTP al leer el catálogo en Google Sheets:", res.status);
+            return;
+          }
+          const texto = await res.text();
+          if (texto.trim().startsWith("<")) {
+            console.warn("Google Sheets bloqueó el acceso (devolvió HTML de inicio de sesión). Cambia 'Compartir → Acceso general' a 'Cualquier persona con el enlace → Lector'.");
+            return;
+          }
+
+          const filasCat = parsearCSV(texto).filter((f) => f.id && f.nombre);
+          if (filasCat.length === 0) {
+            console.warn("La pestaña Catalogo no devolvió filas válidas.");
+            return;
+          }
+
+          CATALOGO_ITEMS = filasCat.map((f) => {
+            const stockTexto = String(f.stock ?? "").trim();
+            const stockNum = stockTexto !== "" ? parseInt(stockTexto, 10) : null;
+
+            return {
+              id: f.id,
+              categoria: String(f.categoria || "").trim().toLowerCase(),
+              subcategoria: f.subcategoria,
+              nombre: f.nombre,
+              descripcion: f.descripcion,
+              precio: aNumeroPrecio(f.precio),
+              ...(stockNum !== null && !Number.isNaN(stockNum) ? { stock: stockNum } : {}),
+              soloArequipa: esVerdadero(f.soloArequipa),
+              imagen: f.imagen
+            };
+          });
+          console.info(`Catálogo actualizado desde Google Sheets (${CATALOGO_ITEMS.length} productos).`);
+        })
+      );
+    }
+
+    if (tienePaquetes) {
+      peticiones.push(
+        fetch(agregarMarcaTiempo(URL_SHEETS.paquetes), { cache: "no-store" }).then(async (res) => {
+          if (!res.ok) {
+            console.warn("Error HTTP al leer paquetes en Google Sheets:", res.status);
+            return;
+          }
+          const texto = await res.text();
+          if (texto.trim().startsWith("<")) {
+            console.warn("Google Sheets bloqueó el acceso a la pestaña paquetes.");
+            return;
+          }
+
+          const filasPkg = parsearCSV(texto).filter((f) => f.id && f.nombre);
+          if (filasPkg.length === 0) return;
+
+          PAQUETES_ESPECIALES = filasPkg.map((f) => ({
+            id: f.id,
+            nombre: f.nombre,
+            detalle: f.detalle,
+            precio: aNumeroPrecio(f.precio),
+            soloArequipa: esVerdadero(f.soloArequipa),
+            imagen: f.imagen
+          }));
+          console.info(`Paquetes actualizados desde Google Sheets (${PAQUETES_ESPECIALES.length}).`);
+        })
+      );
+    }
+
+    await Promise.all(peticiones);
+
+    renderizarPaquetes("lista-paquetes-inicio", PAQUETES_ESPECIALES.slice(0, 2));
+    renderizarPaquetes("lista-paquetes-completa", PAQUETES_ESPECIALES);
+
+    if (categoriaActual) {
+      const itemsCategoria = CATALOGO_ITEMS.filter((i) => i.categoria === categoriaActual);
+      renderizarFiltrosSubcategoria(categoriaActual, itemsCategoria);
+      const filtrados =
+        subcategoriaActual === "Todo"
+          ? itemsCategoria
+          : itemsCategoria.filter((i) => i.subcategoria === subcategoriaActual);
+      renderizarTarjetasProductos("grid-productos", filtrados);
+    }
+
+    const textoBuscado = document.getElementById("input-buscador").value.trim();
+    if (textoBuscado) {
+      filtrarBusquedaGeneral(textoBuscado);
+    }
+  } catch (error) {
+    console.warn("No se pudo conectar con Google Sheets, usando respaldo local:", error);
+  }
 }

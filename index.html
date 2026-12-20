@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mirian Beauty Studio | Nails</title>
+  <title>Mirian Beauty Studio | Nails — Boutique, Maquillaje &amp; Uñas</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-  <!-- 1. PANTALLA DE BIENVENIDA (SPLASH) -->
+  <!-- 1. PANTALLA DE BIENVENIDA -->
   <section id="pantalla-bienvenida" class="splash">
     <div class="splash-card">
       <p class="marca-sub">Boutique · Maquillaje · Uñas</p>
@@ -34,10 +34,9 @@
     </div>
   </section>
 
-  <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
+  <!-- CONTENEDOR PRINCIPAL -->
   <div id="app-principal" class="app-container oculto">
 
-    <!-- CABECERA SUPERIOR -->
     <header class="header">
       <div class="header-top">
         <button id="btn-inicio-header" class="btn-icono" title="Ir al inicio">☰</button>
@@ -53,7 +52,7 @@
       </div>
     </header>
 
-    <!-- 2. VISTA INICIO (4 SECCIONES + PAQUETES ESPECIALES) -->
+    <!-- 2. INICIO (4 SECCIONES + PAQUETES) -->
     <main id="vista-inicio" class="vista">
       <section class="bloque-categorias">
         <h2 class="titulo-seccion">✦ Nuestras Categorías ✦</h2>
@@ -81,7 +80,6 @@
         </div>
       </section>
 
-      <!-- SECCIÓN PAQUETES ESPECIALES -->
       <section class="bloque-paquetes">
         <div class="bloque-paquetes-header">
           <h2 class="titulo-seccion">✦ PAQUETES ESPECIALES ✦</h2>
@@ -93,10 +91,14 @@
         </p>
 
         <div id="lista-paquetes-inicio" class="lista-paquetes"></div>
+
+        <button type="button" class="btn-ubicacion-inicio" onclick="abrirMapa()">
+          📍 Ver ubicación del local: Solymar Plaza
+        </button>
       </section>
     </main>
 
-    <!-- 3. VISTA CATÁLOGO POR SECCIÓN -->
+    <!-- 3. CATÁLOGO POR SECCIÓN -->
     <section id="vista-catalogo" class="vista oculto">
       <div class="barra-volver">
         <button class="btn-volver" onclick="irAInicio()">← Catálogo: <span id="titulo-catalogo"></span></button>
@@ -107,11 +109,10 @@
       </p>
 
       <div id="filtros-subcategoria" class="filtros-scroll"></div>
-
       <div id="grid-productos" class="grid-catalogo"></div>
     </section>
 
-    <!-- 4. VISTA COMPLETA DE PAQUETES EXCLUSIVOS -->
+    <!-- 4. PAQUETES EXCLUSIVOS -->
     <section id="vista-paquetes" class="vista oculto">
       <div class="barra-volver">
         <button class="btn-volver" onclick="irAInicio()">← Paquetes Especiales</button>
@@ -123,9 +124,13 @@
 
       <h3 class="subtitulo-paquetes">PAQUETES EXCLUSIVOS</h3>
       <div id="lista-paquetes-completa" class="lista-paquetes"></div>
+
+      <button type="button" class="btn-ubicacion-inicio" onclick="abrirMapa()">
+        📍 Ver ubicación del local: Solymar Plaza
+      </button>
     </section>
 
-    <!-- VISTA RESULTADOS DE BÚSQUEDA -->
+    <!-- 5. RESULTADOS DE BÚSQUEDA -->
     <section id="vista-busqueda" class="vista oculto">
       <div class="barra-volver">
         <button class="btn-volver" onclick="irAInicio()">← Volver al inicio</button>
@@ -136,21 +141,21 @@
 
   </div>
 
-  <!-- BOTÓN FLOTANTE INFERIOR IZQUIERDO DE CONTACTO -->
+  <!-- BOTÓN FLOTANTE DE CONTACTO -->
   <button id="btn-contacto-flotante" class="btn-flotante-contacto oculto" onclick="abrirModalContacto()">
     💬 Contacto
   </button>
 
-  <!-- VENTANA FLOTANTE DE CONTACTO (WHATSAPP, TIKTOK Y CORREO) -->
+  <!-- MODAL DE CONTACTO -->
   <dialog id="modal-contacto" class="modal-caja">
     <div class="modal-header">
       <h3>¡Contáctanos!</h3>
       <button class="btn-cerrar-modal" onclick="cerrarModal('modal-contacto')">✕</button>
     </div>
-    <p class="modal-desc">Elige tu medio favorito para escribirnos o ver nuestro trabajo:</p>
+    <p class="modal-desc">Elige tu medio favorito para escribirnos o visitarnos:</p>
 
     <div class="lista-redes">
-      <a id="link-whatsapp-general" href="#" target="_blank" class="item-red">
+      <a id="link-whatsapp-general" href="#" target="_blank" rel="noopener noreferrer" class="item-red">
         <span class="icono-red ws">💬</span>
         <div>
           <strong>WhatsApp</strong>
@@ -158,7 +163,7 @@
         </div>
       </a>
 
-      <a id="link-tiktok" href="#" target="_blank" class="item-red">
+      <a id="link-tiktok" href="#" target="_blank" rel="noopener noreferrer" class="item-red">
         <span class="icono-red tk">♪</span>
         <div>
           <strong>TikTok</strong>
@@ -166,17 +171,25 @@
         </div>
       </a>
 
-      <button type="button" id="btn-gmail-general" class="item-red btn-red-accion">
+      <button type="button" id="btn-gmail-general" class="item-red">
         <span class="icono-red gm">✉</span>
         <div>
           <strong>Correo Electrónico</strong>
-          <small id="texto-correo">contacto@glamandstyle.com</small>
+          <small id="texto-correo">skblezze@gmail.com</small>
+        </div>
+      </button>
+
+      <button type="button" class="item-red" onclick="abrirMapa()">
+        <span class="icono-red mp">📍</span>
+        <div>
+          <strong>Ubicación del local</strong>
+          <small>Solymar Plaza, Arequipa</small>
         </div>
       </button>
     </div>
   </dialog>
 
-  <!-- VENTANA DE DETALLE DE ÍTEM O CONSULTA DE PAQUETE -->
+  <!-- MODAL DE DETALLE / CONSULTA -->
   <dialog id="modal-consulta" class="modal-caja">
     <div class="modal-header">
       <h3 id="modal-consulta-titulo">Consultar servicio</h3>
@@ -186,14 +199,44 @@
     <div id="modal-consulta-cuerpo" class="modal-detalle-body"></div>
 
     <div class="modal-acciones">
-      <button id="btn-confirmar-whatsapp" class="btn-accion-ws">
+      <button type="button" id="btn-confirmar-whatsapp" class="btn-accion-ws">
         Consultar por WhatsApp
       </button>
-      <button id="btn-confirmar-gmail" class="btn-accion-gm">
+      <button type="button" id="btn-confirmar-gmail" class="btn-accion-gm">
         Consultar por Gmail
       </button>
-      <button class="btn-cancelar" onclick="cerrarModal('modal-consulta')">
+      <button type="button" class="btn-cancelar" onclick="cerrarModal('modal-consulta')">
         Cancelar
+      </button>
+    </div>
+  </dialog>
+
+  <!-- MODAL DEL MAPA (SOLYMAR PLAZA) -->
+  <dialog id="modal-mapa" class="modal-caja">
+    <div class="modal-header">
+      <h3>Ubicación del local</h3>
+      <button class="btn-cerrar-modal" onclick="cerrarModal('modal-mapa')">✕</button>
+    </div>
+    <p class="modal-desc">Te esperamos en <strong>Solymar Plaza</strong>, Arequipa:</p>
+
+    <div class="mapa-contenedor">
+      <iframe
+        id="iframe-mapa"
+        src="https://maps.google.com/maps?q=-16.3529698,-71.5646413&z=17&output=embed"
+        width="100%"
+        height="260"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+
+    <div class="modal-acciones">
+      <a id="link-google-maps" href="#" target="_blank" rel="noopener noreferrer" class="btn-accion-mapa">
+        Abrir en Google Maps
+      </a>
+      <button type="button" class="btn-cancelar" onclick="cerrarModal('modal-mapa')">
+        Cerrar
       </button>
     </div>
   </dialog>

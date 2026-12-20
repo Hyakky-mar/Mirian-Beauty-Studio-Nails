@@ -1,14 +1,19 @@
-// Configuración de contacto de la tienda (edita aquí tus datos reales)
 const CONFIG_TIENDA = {
-  telefonoWhatsApp: "51987654321", // Código de país 51 (Perú) + número sin '+'
-  correoGmail: "contacto@glamandstyle.com",
+  telefonoWhatsApp: "51915353227",
+  correoGmail: "skblezze@gmail.com",
   usuarioTikTok: "@mirianbeauty.studio",
-  urlTikTok: "https://www.tiktok.com/@mirianbeauty.studio"
+  urlTikTok: "https://www.tiktok.com/@mirianbeauty.studio",
+  urlMapa: "https://www.google.com/maps/place/SOLYMAR+PLAZA/@-16.3529646,-71.5672162,17z/data=!3m2!4b1!5s0x914249fb0b90ff73:0x4f4edc637f61606f!4m6!3m5!1s0x914249e48715fa15:0x908f9ddb7f6bf3fe!8m2!3d-16.3529698!4d-71.5646413!16s%2Fg%2F11n10k40r6?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
 };
 
-// Catálogos organizados por las 4 secciones principales
-const CATALOGO_ITEMS = [
-  // --- 1. DISEÑO DE UÑAS (Solo Arequipa) ---
+const URL_SHEETS = {
+  // Requiere que la hoja "Inventario" esté compartida como "Cualquier persona con el enlace → Lector"
+  catalogo: "https://docs.google.com/spreadsheets/d/1ky8Ed2Oe9lzfntW2UP3OEFDrsf-Xie8Y0LIrH6_wKkY/gviz/tq?tqx=out:csv&sheet=Catalogo",
+  paquetes: "https://docs.google.com/spreadsheets/d/1ky8Ed2Oe9lzfntW2UP3OEFDrsf-Xie8Y0LIrH6_wKkY/gviz/tq?tqx=out:csv&sheet=Paquetes"
+};
+
+// Respaldo local (se reemplaza automáticamente cuando Google Sheets responde bien)
+let CATALOGO_ITEMS = [
   {
     id: "una-1",
     categoria: "unas",
@@ -49,8 +54,6 @@ const CATALOGO_ITEMS = [
     soloArequipa: true,
     imagen: "https://images.unsplash.com/photo-1607779097040-26e80aa78e66?w=500&q=80"
   },
-
-  // --- 2. MAQUILLAJE FORMAL ---
   {
     id: "maq-f1",
     categoria: "maquillaje-formal",
@@ -81,8 +84,6 @@ const CATALOGO_ITEMS = [
     soloArequipa: false,
     imagen: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500&q=80"
   },
-
-  // --- 3. MAQUILLAJE PARA DANZAS ---
   {
     id: "maq-d1",
     categoria: "maquillaje-danzas",
@@ -113,8 +114,6 @@ const CATALOGO_ITEMS = [
     soloArequipa: false,
     imagen: "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=500&q=80"
   },
-
-  // --- 4. MODA & ROPA (Con indicador referencial de stock) ---
   {
     id: "ropa-1",
     categoria: "ropa",
@@ -144,14 +143,13 @@ const CATALOGO_ITEMS = [
     nombre: "Blusa Satinada Champagne",
     descripcion: "Cuello drapeado ideal para eventos o salidas.",
     precio: 65,
-    stock: 0, // Ejemplo agotado
+    stock: 0,
     soloArequipa: false,
     imagen: "https://images.unsplash.com/photo-1551163943-3f6a855d1153?w=500&q=80"
   }
 ];
 
-// Paquetes combinados (Peinados y uñas disponibles solo en Arequipa)
-const PAQUETES_ESPECIALES = [
+let PAQUETES_ESPECIALES = [
   {
     id: "pkg-matrimonio",
     nombre: "Paquete Matrimonio",

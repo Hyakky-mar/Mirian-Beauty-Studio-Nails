@@ -29,9 +29,6 @@ body {
   display: none !important;
 }
 
-/* =========================================
-   1. PANTALLA DE BIENVENIDA (SPLASH)
-   ========================================= */
 .splash {
   position: fixed;
   inset: 0;
@@ -41,7 +38,7 @@ body {
   justify-content: center;
   padding: 20px;
   z-index: 1000;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.45s ease;
 }
 
 .splash-card {
@@ -65,12 +62,11 @@ body {
 
 .marca-titulo {
   font-family: Georgia, serif;
-  font-size: 1.75rem;
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
   color: var(--rosa-oscuro);
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   margin-bottom: 14px;
 }
-
 .bienvenida-texto {
   font-family: Georgia, serif;
   font-size: 1.55rem;
@@ -135,19 +131,15 @@ body {
   box-shadow: 0 4px 12px rgba(158, 90, 99, 0.25);
 }
 
-/* =========================================
-   CONTENEDOR RESPONSIVE (MÓVIL Y PC)
-   ========================================= */
 .app-container {
   max-width: 1024px;
   margin: 0 auto;
   background: var(--nude-crema);
   min-height: 100vh;
-  padding-bottom: 85px;
+  padding-bottom: 90px;
   box-shadow: var(--sombra-suave);
 }
 
-/* HEADER */
 .header {
   background: var(--blanco);
   padding: 14px 18px 16px;
@@ -183,7 +175,7 @@ body {
 .logo-main {
   display: block;
   font-family: Georgia, serif;
-  font-size: 1.25rem;
+  font-size: clamp(0.95rem, 3.8vw, 1.2rem);
   font-weight: bold;
   color: var(--rosa-oscuro);
 }
@@ -213,7 +205,6 @@ body {
   background: var(--blanco);
 }
 
-/* VISTAS Y TÍTULOS */
 .vista {
   padding: 18px;
 }
@@ -238,9 +229,6 @@ body {
   margin-bottom: 14px;
 }
 
-/* =========================================
-   2. CUADRÍCULA DE 4 SECCIONES PRINCIPALES
-   ========================================= */
 .grid-4-categorias {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -280,7 +268,6 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* PAQUETES ESPECIALES */
 .bloque-paquetes {
   background: var(--rosa-fondo);
   border: 1px solid var(--rosa-pastel);
@@ -393,9 +380,24 @@ body {
   cursor: pointer;
 }
 
-/* =========================================
-   3. CATÁLOGO POR SECCIÓN
-   ========================================= */
+.btn-ubicacion-inicio {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 14px;
+  background: var(--blanco);
+  border: 1.5px solid var(--rosa-acento);
+  color: var(--rosa-oscuro);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-ubicacion-inicio:hover {
+  background: var(--rosa-claro);
+}
+
 .barra-volver {
   margin-bottom: 12px;
 }
@@ -506,9 +508,6 @@ body {
   margin-bottom: 12px;
 }
 
-/* =========================================
-   BOTÓN FLOTANTE INFERIOR IZQUIERDO
-   ========================================= */
 .btn-flotante-contacto {
   position: fixed;
   bottom: 20px;
@@ -530,16 +529,13 @@ body {
   transform: scale(1.05);
 }
 
-/* =========================================
-   MODALES (CONTACTO Y CONSULTA)
-   ========================================= */
 .modal-caja {
   border: 2px solid var(--rosa-pastel);
   border-radius: 22px;
   background: var(--nude-crema);
   color: var(--texto-principal);
   padding: 20px;
-  width: min(92vw, 400px);
+  width: min(92vw, 420px);
   margin: auto;
   box-shadow: 0 14px 36px rgba(74, 53, 56, 0.25);
 }
@@ -618,6 +614,7 @@ body {
 .icono-red.ws { background: #25d366; }
 .icono-red.tk { background: #111111; }
 .icono-red.gm { background: #ea4335; }
+.icono-red.mp { background: var(--rosa-oscuro); }
 
 .item-red strong {
   display: block;
@@ -636,6 +633,32 @@ body {
   line-height: 1.45;
 }
 
+.btn-mapa-inline {
+  margin-top: 8px;
+  background: var(--blanco);
+  border: 1.5px solid var(--rosa-acento);
+  color: var(--rosa-oscuro);
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mapa-contenedor {
+  margin-bottom: 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--rosa-pastel);
+}
+
+.mapa-contenedor iframe {
+  display: block;
+  width: 100%;
+  height: 260px;
+  border: 0;
+}
+
 .modal-acciones {
   display: flex;
   flex-direction: column;
@@ -644,6 +667,7 @@ body {
 
 .btn-accion-ws,
 .btn-accion-gm,
+.btn-accion-mapa,
 .btn-cancelar {
   padding: 11px;
   border-radius: 12px;
@@ -651,6 +675,9 @@ body {
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: block;
 }
 
 .btn-accion-ws {
@@ -658,7 +685,8 @@ body {
   color: var(--blanco);
 }
 
-.btn-accion-gm {
+.btn-accion-gm,
+.btn-accion-mapa {
   background: var(--rosa-oscuro);
   color: var(--blanco);
 }
@@ -668,9 +696,6 @@ body {
   color: var(--rosa-oscuro);
 }
 
-/* =========================================
-   ADAPTACIÓN PARA COMPUTADORA (DESKTOP)
-   ========================================= */
 @media (min-width: 768px) {
   .grid-4-categorias {
     grid-template-columns: repeat(4, 1fr);
