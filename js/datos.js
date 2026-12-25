@@ -1,5 +1,5 @@
 const CONFIG_TIENDA = {
-  telefonoWhatsApp: "51915353227",
+  telefonoWhatsApp: "51923039223",
   correoGmail: "skblezze@gmail.com",
   usuarioTikTok: "@mirianbeauty.studio",
   urlTikTok: "https://www.tiktok.com/@mirianbeauty.studio",
